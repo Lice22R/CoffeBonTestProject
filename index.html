@@ -2,6 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Кофебон — кофе по пути</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,7 +26,7 @@
   --display: "Playfair Display", Georgia, "Times New Roman", serif;
   --body: "Manrope", "Segoe UI", system-ui, -apple-system, sans-serif;
   --r-lg: 22px; --r-md: 16px; --r-sm: 12px;
-  color-scheme: light;
+  color-scheme: only light;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -330,7 +332,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 .standalone #v-home > :not(.bon),.standalone footer,.standalone .bnav,.standalone .nav,.standalone .top .btn {display:none!important}
 .standalone .top .wrap {justify-content:space-between}
 .standalone .bon {padding:32px 0;min-height:calc(100dvh - 70px);max-width:1130px}
-.standalone {background:radial-gradient(ellipse at 12% 35%,#fffaf1,transparent 58%),var(--milk)}
+.standalone {background:var(--milk)}
 .bon-city {display:none}
 .standalone .bon-city {display:inline;font-size:14px;color:var(--roast)}
 @media(max-width:850px){
@@ -352,6 +354,14 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   .standalone .bon-copy a {margin:0}
   .standalone #bon-slot .chat {height:max(420px,calc(100dvh - 150px))}
 }
+.typing {display:flex;align-items:center;gap:5px;width:max-content;background:var(--cream);padding:15px 18px;border-radius:16px 16px 16px 4px;color:var(--roast)}
+.typing i {display:block;width:7px;height:7px;background:currentColor;border-radius:50%;animation:pulse-dot 1.05s ease-in-out infinite}
+.typing i:nth-child(2){animation-delay:.15s}
+.typing i:nth-child(3){animation-delay:.3s}
+@keyframes pulse-dot {0%,60%,100%{opacity:.45;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.typing i{animation:none}}
+#chat-in::placeholder {color:#755c4c;opacity:1}
+.chat-f button {background:#964d1a;color:white}
 </style>
 </head>
 <body>
@@ -1128,6 +1138,7 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   const link = (label, hash) => [label, () => { openChat(false); location.hash = hash; }];
   function botSay(r) { say(r.text, "bot", r.acts); }
   function greet() {
+    if (standalone) return reply("Привет! Я Бон-бариста. Могу подобрать кофе под твой вкус и бюджет. Что хочется сегодня?");
     return reply("Привет! Я Бон-бариста. Помогу подобрать напиток по вкусу и бюджету и собрать учебный предзаказ.",
       choice("Чем отличается латте от капучино?"), choice("Холодный кофе"), choice("С молоком"),
       choice("Без молока до 200 ₽"), choice("Бон-клуб"));
@@ -1286,7 +1297,11 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   const endpoint = "https://kofebon-barista.lice-fucking-tmp.workers.dev/chat";
   const cloud = $("#cloud"), statusLine = $("#chat-status");
   let pending;
+  const typing = document.createElement("div");
+  typing.className = "typing";
+  typing.innerHTML = '<span class="sr">Бариста печатает…</span><i></i><i></i><i></i>';
   function cancelCloud() {
+    typing.remove();
     pending?.abort();
     pending = null;
     statusLine.textContent = cloud.checked ? "Не указывай контакты в сообщениях" : "Учебный чат · Заказы остаются в браузере";
@@ -1296,35 +1311,62 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     cloud.checked = false; cloud.disabled = true;
     statusLine.textContent = "Локальный файл · Доступен автономный чат";
   }
+  function explain(item) {
+    if (!item) return reply("Могу подсказать состав напитков и помочь выбрать кофе из меню.",choice("Меню"));
+    const text = item.id === "cappuccino"
+      ? "В нашем капучино двойной эспрессо и молоко с плотной пенкой. В латте молока больше, поэтому вкус кофе в нём мягче."
+      : item.name + " — " + item.comp.toLowerCase() + ".";
+    return reply(text,choice("Посмотреть варианты",item.name),choice("Меню"));
+  }
   async function ask(q) {
     if (!q.trim()) return;
     cancelCloud();
     $$(".acts button",log).forEach(b=>b.disabled=true);
     say(q,"me");
+    const controller = pending = new AbortController();
+    log.append(typing);
+    log.scrollTop = log.scrollHeight;
+    try {
+      await new Promise(resolve => setTimeout(resolve, 850));
+      if (pending === controller) await respond(q,controller);
+    } finally {
+      if (pending === controller) {
+        typing.remove();
+        pending = null;
+        log.scrollTop = log.scrollHeight;
+      }
+    }
+  }
+  async function respond(q,controller) {
     const complex = /сравни|чем отлич|разниц|почему|посоветуй|уютн|настроени|взбодр|крепче|помягче|сочета|что лучше|не люблю|не горьк|необычн/i.test(q);
     const privateOrAction = /@|https?:|почт|зовут|(?:\d[ ()+-]*){7}|аллерг|непереносим|телефон|заказ|корзин|отмен|подтверд|добав|беру|адрес|клуб|пасс/i.test(q);
     const useAI = cloud.checked && !cloud.disabled && !privateOrAction;
-    const fallback = useAI && complex ? null : answer(q);
-    if (!useAI || (fallback && !fallback.uncertain)) return botSay(fallback);
-    const controller = pending = new AbortController();
+    const item = findItem(normalize(q));
+    const info = !privateOrAction && (/расска[жз]|подробнее|хочу узнать|интересн|что такое|что за |истори|откуда|объясни|чем отлич|сравни|разниц|почему|как готов|как дела[ею]|в чем|факт|из чего|како[йя] на вкус/i.test(q)
+      || (item && /[?？]|^(как|что|како|зачем|когда|можно ли|правда ли)/i.test(q.trim()) && !/сколько стоит|цена|стоимость/i.test(q)));
+    const fallback = info ? explain(item || session.item) : useAI && complex ? null : answer(q);
+    if (!useAI || (!info && fallback && !fallback.uncertain)) return botSay(fallback);
     const timeout = setTimeout(() => controller.abort(), 25000);
     statusLine.textContent = "Gemma подбирает ответ…";
     try {
-      const filters = {...session.filters,...parseFilters(normalize(q))};
+      const filters = info ? {} : {...session.filters,...parseFilters(normalize(q))};
       const allowed = D.menu.filter(m => fits(m,filters) && (!filters.cat || m.cat === filters.cat)).map(m=>m.id);
       const response = await fetch(endpoint, {
         method:"POST", headers:{"Content-Type":"application/json"}, signal:controller.signal,
         credentials:"omit", referrerPolicy:"no-referrer",
-        body: JSON.stringify({question:q, allowed, selected:session.item?.id})
+        body: JSON.stringify({question:q, allowed, selected:item?.id || session.item?.id})
       });
       if (!response.ok) throw Error();
       const data = await response.json();
       if (pending !== controller) return;
       if (!data.text || typeof data.text !== "string" || !Array.isArray(data.ids)) throw Error();
-      session = fresh();
-      session.filters = filters;
-      session.matches = data.ids.filter(id=>allowed.includes(id)).slice(0,3).map(id=>byId[id]);
-      botSay(reply("Gemma · " + data.text, ...session.matches.map(m=>choice(m.name+" · "+rub(cost(m)),m.name)),choice("Меню")));
+      const matches = data.ids.filter(id=>allowed.includes(id)).slice(0,3).map(id=>byId[id]);
+      if (!info) {
+        session = fresh();
+        session.filters = filters;
+        session.matches = matches;
+      }
+      botSay(reply(data.text, ...matches.map(m=>choice(m.name+" · "+rub(cost(m)),m.name)),choice("Меню")));
       statusLine.textContent = "Ответ ИИ · Цены рассчитаны сайтом";
     } catch {
       if (pending !== controller) return;
@@ -1332,7 +1374,6 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       botSay(fallback || answer(q));
     } finally {
       clearTimeout(timeout);
-      if (pending === controller) pending = null;
     }
   }
   $$("#quick button").forEach(b => b.addEventListener("click", () => ask(b.textContent)));
