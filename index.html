@@ -1356,10 +1356,10 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
         credentials:"omit", referrerPolicy:"no-referrer",
         body: JSON.stringify({question:q, allowed, selected:item?.id || session.item?.id})
       });
-      if (!response.ok) throw Error();
-      const data = await response.json();
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data) throw new Error(data?.error || "invalid_response");
       if (pending !== controller) return;
-      if (!data.text || typeof data.text !== "string" || !Array.isArray(data.ids)) throw Error();
+      if (!data.text || typeof data.text !== "string" || !Array.isArray(data.ids)) throw new Error("invalid_response");
       const matches = data.ids.filter(id=>allowed.includes(id)).slice(0,3).map(id=>byId[id]);
       if (!info) {
         session = fresh();
@@ -1368,9 +1368,24 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       }
       botSay(reply(data.text, ...matches.map(m=>choice(m.name+" · "+rub(cost(m)),m.name)),choice("Меню")));
       statusLine.textContent = "Ответ ИИ · Цены рассчитаны сайтом";
-    } catch {
+    } catch (error) {
       if (pending !== controller) return;
-      statusLine.textContent = "ИИ недоступен · Автономный режим";
+      const reasons = new Map([
+        ["output_truncated","Gemma исчерпала лимит длины ответа"],
+        ["daily_quota","Исчерпана дневная квота Cloudflare"],
+        ["local_rate_limit","Слишком много запросов. Повтори через минуту"],
+        ["capacity","Сервис ИИ временно перегружен"],
+        ["missing_binding","Worker не подключён к ИИ"],
+        ["inference_failed","Ошибка сервиса ИИ"],
+        ["empty_output","Gemma вернула пустой ответ"],
+        ["invalid_json","Ответ Gemma не удалось разобрать"],
+        ["missing_text","В ответе Gemma нет текста"],
+        ["text_too_long","Ответ Gemma длиннее 600 символов"],
+        ["invalid_response","Не удалось прочитать ответ сервера"]
+      ]);
+      const reason = controller.signal.aborted ? "Нет ответа за 25 секунд" :
+        reasons.get(error.message) || "Не удалось связаться с ИИ";
+      statusLine.textContent = reason + " · Автономный режим";
       botSay(fallback || answer(q));
     } finally {
       clearTimeout(timeout);
