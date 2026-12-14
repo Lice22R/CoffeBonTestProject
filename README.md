@@ -12,10 +12,32 @@ Telegram bot: https://t.me/CoffeBonBot
 
 ## Demo behavior
 
-Orders and club membership are stored in the visitor's browser only.
-The website and Telegram bot do not share orders or bonus balances.
-Prices, club rules, hours, and shop tags follow the supplied educational prototype.
+Open index.html directly to test the first stage. Bon Barista uses local rules
+and the same KB_DATA menu, cart and checkout as the rest of the site.
+No inference service or API key is required. A new chat clears preferences
+but preserves the cart. Guest confirmation includes the entire cart.
+
+The browser stores the last order, cart, draft and membership. Telegram
+still uses its own catalog, shops and loyalty rules. Existing website members
+start with zero stamps. Legacy points are not converted.
+
+The demo counts drinks in cart line order. Every seventh club drink is free
+including add-ons. One reusable cup saves 20 RUB on one paid drink per order.
+The pass calculator compares 1–20 base-price drinks without other discounts.
+Pass purchases are not simulated. Shop hours are illustrative.
 No real orders or payments are processed.
 
 Python bot hosting is separate from GitHub Pages. Bot credentials and databases
 must remain outside this repository.
+
+## Online chat
+
+https://lice22r.github.io/BonBarista/ is the independent chat demo.
+Run python3 build_barista.py after changing index.html and publish the
+generated ../BonBarista/index.html in its own Pages repository.
+Both sites share browser storage under the same origin. Use fictional data.
+
+The online version sends complex questions, allowed item IDs and the
+selected item ID to the Cloudflare Worker when the AI checkbox is checked.
+The chat falls back to local rules when inference fails. Opening a file
+directly disables inference. For integration testing use localhost:8000.

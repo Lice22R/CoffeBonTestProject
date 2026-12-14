@@ -243,6 +243,14 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 .quick { display: flex; gap: 6px; padding: 10px 12px 0; flex-wrap: wrap; background: var(--cream); }
 .quick button { border: 1.5px solid var(--line); background: var(--cream); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; cursor: pointer; min-height: 36px; }
 .quick button:hover { background: var(--foam); }
+.chat-log { grid-template-columns: minmax(0,1fr); grid-auto-rows:max-content; overscroll-behavior:contain }
+.msg { overflow-wrap:anywhere; max-width:94% }
+.msg .acts button { white-space:normal; height:auto; min-height:36px; max-width:100%; text-align:left }
+.msg .acts button:disabled { display:none }
+.chat .quick { flex-wrap:nowrap; overflow-x:auto; flex:none }
+.chat .quick button { white-space:nowrap; padding:5px 9px }
+.chat-f input { min-width:0 }
+@media(max-width:760px){.chat.on{height:96dvh}.chat-h{gap:7px;padding:12px}.chat-log{padding:12px}}
 .chat-f { display: flex; gap: 8px; padding: 10px 12px 12px; background: var(--cream); }
 .chat-f input { flex: 1; min-height: 44px; }
 .chat-demo { font-size: 12px; text-align: center; color: var(--roast); padding: 6px 12px 0; background: var(--cream); }
@@ -293,6 +301,57 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 .badge-n:empty { display: none; }
 .mob-order { display: none !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* Embedded and standalone barista */
+.bon {display:grid;grid-template-columns: 2fr 3fr;align-items:center;gap:clamp(22px,5vw,74px);scroll-margin-top:82px;padding-top:56px}
+.bon-copy {padding-left:clamp(0px,2vw,28px)}
+.bon-copy h2 {font-size:clamp(38px,4.6vw,64px);letter-spacing:-.04em;margin:12px 0 16px}
+.bon-copy p {max-width:36ch;color:var(--roast);font-size:17px}
+.bon-copy a {display:inline-flex;margin-top:22px;font-weight:700;font-size:14px;text-underline-offset:5px}
+.bon-copy svg {width:112px;display:block}
+.bon-examples {display:grid;margin-top:20px;gap:7px}
+.bon-examples button {display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;font-size:14px;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 0;text-align:left;cursor:pointer}
+.bon-examples button::after {content:"↗";color:var(--caramel-dark);font-size:18px}
+.bon-examples button:hover {color:var(--caramel-dark)}
+#bon-slot {min-width:0}
+#bon-slot .chat {display:flex;position:relative;inset:auto;z-index:auto;width:100%;height:clamp(530px,70dvh,670px);box-shadow:0 12px 40px #57361914;animation:none}
+#bon-slot #chat-close,body:has(#bon-slot .chat) .chat-fab {display:none}
+#bon-slot .chat-log {background:linear-gradient(145deg,#fffaf2,#f4e9da);padding:22px;gap:14px}
+#bon-slot .chat-h {padding:17px 20px}
+#bon-slot .msg {max-width:min(91%,460px);padding:14px 17px;justify-self:start}
+#bon-slot .msg.me {justify-self:end;background:var(--roast)}
+#bon-slot .msg.bot {background:white}
+#bon-slot .quick {padding:14px 16px 4px;flex-wrap:wrap}
+.chat .chat-f {padding:10px 14px}
+.chat-f button {font-size:22px;line-height:1}
+.chat-demo {padding:0 10px 12px;line-height:1.55}
+.chat-demo input {accent-color:var(--sage);vertical-align:middle}
+.chat-demo label {cursor:pointer}
+.chat-h .who small:before {content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#c9e6b5;margin-right:6px}
+.standalone #v-home > :not(.bon),.standalone footer,.standalone .bnav,.standalone .nav,.standalone .top .btn {display:none!important}
+.standalone .top .wrap {justify-content:space-between}
+.standalone .bon {padding:32px 0;min-height:calc(100dvh - 70px);max-width:1130px}
+.standalone {background:radial-gradient(ellipse at 12% 35%,#fffaf1,transparent 58%),var(--milk)}
+.bon-city {display:none}
+.standalone .bon-city {display:inline;font-size:14px;color:var(--roast)}
+@media(max-width:850px){
+  .bon {grid-template-columns:100%;gap:16px;padding-top:34px}
+  .bon-copy {padding:0}
+  .bon-copy svg,.bon-examples {display:none}
+  .bon-copy h2 {margin:0 0 6px;font-size:32px}
+  .bon-copy p {font-size:14px;max-width:none}
+  .bon-copy a {font-size:13px;margin-top:7px}
+  #bon-slot .chat {height:clamp(445px,72dvh,580px)}
+  #bon-slot .chat-h,#bon-slot .chat-log {padding:12px}
+  #bon-slot .quick {padding:8px 8px 0;flex-wrap:nowrap}
+  #bon-slot .chat-f {padding:8px}
+  #bon-slot .msg {padding:10px 12px;font-size:14px;max-width:98%}
+  .standalone .bon {padding:16px 0;min-height:auto}
+  .standalone .bon-copy h2 {font-size:27px}
+  .standalone .bon-copy p {display:none}
+  .standalone .bon-copy {display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .standalone .bon-copy a {margin:0}
+  .standalone #bon-slot .chat {height:max(420px,calc(100dvh - 150px))}
+}
 </style>
 </head>
 <body>
@@ -328,13 +387,14 @@ const KB_DATA = {
   ],
   // drink: true → выбор размера; milk: true → выбор молока; price — за размер S
   menu: [
-    { id: "cappuccino", cat: "coffee", name: "Капучино", comp: "Двойной эспрессо, молоко, плотная пенка", price: 190, drink: true, milk: true, img: "cappuccino", tag: "Хит" },
+    { id: "cappuccino", cat: "coffee", name: "Капучино", comp: "Двойной эспрессо, молоко, плотная пенка", price: 209, small: 280, drink: true, milk: true, img: "cappuccino", tag: "Хит" },
     { id: "raf-kansas", cat: "coffee", name: "Раф «Канзас»", comp: "Эспрессо, сливки, арахисовая паста, ваниль", price: 280, drink: true, milk: true, img: "raf", tag: "Фирменный" },
     { id: "latte", cat: "coffee", name: "Латте", comp: "Эспрессо и много молока с тонкой пенкой", price: 200, drink: true, milk: true, img: "latte" },
     { id: "flatwhite", cat: "coffee", name: "Флэт уайт", comp: "Двойной ристретто, молоко, тонкий слой микропены", price: 220, drink: true, milk: true, img: "flatwhite" },
-    { id: "americano", cat: "coffee", name: "Американо", comp: "Двойной эспрессо и горячая вода", price: 160, drink: true, milk: false, img: "americano" },
+    { id: "americano", cat: "coffee", name: "Американо", comp: "Двойной эспрессо и горячая вода", price: 169, drink: true, milk: false, img: "americano" },
     { id: "espresso", cat: "coffee", name: "Эспрессо", comp: "Двойная порция, бленд арабики", price: 130, fixed: "60 мл", img: "espresso" },
     { id: "ice-latte", cat: "coffee", name: "Айс-латте", comp: "Эспрессо, холодное молоко, лёд", price: 230, drink: true, milk: true, img: "icelatte" },
+    { id: "coldbrew", cat: "coffee", name: "Колд-брю с апельсином", comp: "Кофе холодной экстракции, апельсин, лёд", price: 259, fixed: "300 мл", img: "americano", tag: "Холодный" },
     { id: "pumpkin", cat: "drinks", name: "Тыквенный латте без кофе", comp: "Тыквенное пюре, пряности, молоко", price: 240, drink: true, milk: true, img: "pumpkin", tag: "Сезон" },
     { id: "cocoa", cat: "drinks", name: "Какао", comp: "Тёмный шоколад, какао, молоко", price: 200, drink: true, milk: true, img: "cocoa" },
     { id: "tea", cat: "drinks", name: "Чёрный чай", comp: "Цейлонский чай, лимон по желанию", price: 150, drink: true, milk: false, img: "tea" },
@@ -352,23 +412,11 @@ const KB_DATA = {
     { id: "carrot", cat: "desserts", name: "Морковный торт", comp: "Морковь, корица, крем-чиз", price: 260, fixed: "140 г", img: "carrot" },
   ],
   popular: ["cappuccino", "raf-kansas", "croissant", "cheesecake"],
-  // Адреса взяты из открытых карточек сети; часы работы и пометки — демонстрационные
   shops: [
-    { id: "nalichnaya", name: "Наличная, 40", district: "Василеостровский район", hours: "08:00–21:00", open: 8, close: 21, tags: ["С собой", "Можно с собакой"] },
-    { id: "uralskaya", name: "Уральская, 4", district: "Бизнес-центр, Василеостровский район", hours: "08:00–20:00", open: 8, close: 20, tags: ["Бизнес-центр", "Можно с собакой"] },
-    { id: "stakhanovtsev", name: "Стахановцев, 10к3", district: "Красногвардейский район", hours: "08:00–22:00", open: 8, close: 22, tags: ["Есть места", "Можно с собакой"] },
+    { id: "sredny", name: "Средний пр. В.О., 67", district: "Васильевский остров", hours: "08:00–21:00", open: 8, close: 21, tags: ["С собой"] },
+    { id: "line9", name: "9-я линия В.О., 48", district: "Васильевский остров", hours: "08:00–20:00", open: 8, close: 20, tags: ["С собой"] },
   ],
-  club: {
-    welcomeBonus: 100,       // баллов за вступление
-    maxSpendShare: 0.3,      // баллами можно оплатить до 30% заказа
-    pointValue: 1,           // 1 балл = 1 ₽
-    levels: [
-      { id: "guest", name: "Гость", from: 0, rate: 0.03, color: "#A88B6E", perk: "3% баллами с каждой покупки" },
-      { id: "svoy", name: "Свой", from: 500, rate: 0.05, color: "#C7782E", perk: "5% баллами и напиток в день рождения" },
-      { id: "regular", name: "Завсегдатай", from: 1500, rate: 0.07, color: "#8C4F24", perk: "7% баллами и секретное меню" },
-      { id: "friend", name: "Друг бариста", from: 3000, rate: 0.1, color: "#3A2418", perk: "10% баллами и ранний доступ к новинкам" },
-    ],
-  },
+  club: { every: 7, cup: 20, count: 20, pass: 3190, student: 2790 },
 };
 </script>
 
@@ -379,6 +427,7 @@ const KB_DATA = {
       <svg viewBox="0 0 13 17" aria-hidden="true"><ellipse cx="6.5" cy="8.5" rx="6" ry="8" fill="#C7782E"/><path d="M6.5 1.5c-2.2 3-2.2 11 0 14" stroke="#F7F1E8" stroke-width="1.4" fill="none"/></svg>
       <span class="l2">бон</span>
     </a>
+    <span class="bon-city">Санкт-Петербург</span>
     <nav class="nav" aria-label="Основная навигация">
       <a href="#home">Главная</a>
       <a href="#menu">Меню</a>
@@ -401,7 +450,7 @@ const KB_DATA = {
         <p class="lead">Соберите заказ по дороге, выберите кофейню и время — бариста приготовит к вашему приходу. Без очереди и спешки.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#menu">Заказать заранее</a>
-          <a class="btn btn-ghost" href="#club">Вступить в клуб</a>
+          <button class="btn btn-ghost" id="meet-bon">Спросить Бон-бариста</button>
         </div>
         <div class="hero-meta">
           <div><b>с 2015</b>варим кофе в Петербурге</div>
@@ -415,6 +464,29 @@ const KB_DATA = {
       </div>
     </div></div>
 
+    <section class="bon wrap" aria-labelledby="bon-title">
+      <div class="bon-copy">
+        <svg viewBox="0 0 140 100" fill="none" stroke="#573421" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+          <ellipse cx="70" cy="85" rx="62" ry="10" fill="#ead5ba" stroke="none"/>
+          <path d="M92 37C135 24 126 67 95 64" stroke-width="8"/>
+          <path d="M22 35Q22 86 63 86Q104 86 104 35" fill="#cb7938"/>
+          <ellipse cx="63" cy="35" rx="41" ry="13" fill="#fffaf1"/>
+          <ellipse cx="63" cy="38" rx="33" ry="9" fill="#764329" stroke="none"/>
+          <path d="M63 44C26 35 58 30 63 37C72 28 95 36 63 44" fill="#fff6e2" stroke="none"/>
+          <path d="M53 19C45 11 57 11 51 4M69 17C62 9 75 9 71 3M32 54Q35 66 44 71" stroke="#ad642d"/>
+          <path d="M32 54Q35 66 44 71" stroke="#fff1d2"/>
+        </svg>
+        <h2 id="bon-title">Бон-бариста</h2>
+        <p>Какой кофе тебе приготовить? Расскажи, что любишь, или выбери вопрос.</p>
+        <div class="bon-examples">
+          <button>Хочу кофе без молока до 200 ₽</button>
+          <button>Где взять кофе на Ваське?</button>
+          <button>Выгоден ли мне Бон-Пасс?</button>
+        </div>
+        <a id="bon-link" href="https://lice22r.github.io/BonBarista/" target="_blank" rel="noopener">Открыть чат отдельно ↗</a>
+      </div>
+      <div id="bon-slot"></div>
+    </section>
     <div class="section"><div class="wrap">
       <div class="sec-head">
         <div><h2>Популярное</h2><p class="muted">Что чаще всего берут гости по дороге на учёбу и работу.</p></div>
@@ -436,11 +508,11 @@ const KB_DATA = {
       <div class="ph"><img data-img="club" alt="Чашка капучино с латте-артом, кофейные зёрна и молотый кофе на деревянной доске"></div>
       <div>
         <span class="demo-tag">Условия демонстрационные</span>
-        <h2 style="margin-top:12px">Клуб «Кофебон»</h2>
+        <h2 style="margin-top:12px">Бон-клуб</h2>
         <ul class="benefits">
-          <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><div><b>Баллы с каждой покупки</b><br><span class="muted">От 3 до 10% возвращается баллами. 1 балл = 1 ₽.</span></div></li>
-          <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg></span><div><b>100 баллов за вступление</b><br><span class="muted">Хватит на половину первого капучино.</span></div></li>
-          <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m12 2 3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/></svg></span><div><b>Четыре уровня</b><br><span class="muted">Чем чаще заходите, тем выше процент и приятнее подарки.</span></div></li>
+          <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><div><b>Бон-Пасс</b><br><span class="muted">20 напитков за 3 190 ₽, для студентов — 2 790 ₽.</span></div></li>
+          <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg></span><div><b>Седьмой напиток в подарок</b><br><span class="muted">Собирайте отметки за напитки в Бон-клубе.</span></div></li>
+          <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m12 2 3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/></svg></span><div><b>Своя кружка</b><br><span class="muted">Скидка 20 ₽ на один платный напиток.</span></div></li>
         </ul>
         <div class="hero-actions"><a class="btn btn-dark" href="#club">Вступить в клуб</a></div>
       </div>
@@ -476,22 +548,22 @@ const KB_DATA = {
     <div class="wrap">
       <div class="page-head">
         <span class="demo-tag">Условия программы придуманы для прототипа и не являются условиями компании</span>
-        <h1 id="h-club">Клуб «Кофебон»</h1>
-        <p class="muted" style="max-width:60ch">Копите баллы за каждую покупку и оплачивайте ими до 30% следующих заказов. Данные сохраняются только в этом браузере.</p>
+        <h1 id="h-club">Бон-клуб</h1>
+        <p class="muted">Каждый седьмой напиток в подарок. Отметки хранятся в этом браузере.</p>
       </div>
       <div class="club-grid">
         <div id="club-left"></div>
         <div class="panel">
-          <h2 style="font-size:24px">Уровни</h2>
+          <h2 style="font-size:24px">Бон-Пасс</h2>
           <div class="tiers" id="tiers"></div>
         </div>
       </div>
       <div class="section" style="padding-top:36px">
-        <h2 style="margin-bottom:16px">Как начисляются и списываются баллы</h2>
+        <h2>Как получить скидку</h2>
         <div class="rules">
-          <div class="rule"><h3>Начисление</h3><p class="muted">Процент от суммы заказа зависит от уровня: 3, 5, 7 или 10%. Баллы приходят сразу после оплаты.</p></div>
-          <div class="rule"><h3>Списание</h3><p class="muted">1 балл = 1 ₽. Баллами можно оплатить до 30% заказа. На списанную часть баллы не начисляются.</p></div>
-          <div class="rule"><h3>Уровень</h3><p class="muted">Считается по сумме всех накопленных баллов за всё время и не снижается при списании.</p></div>
+          <div class="rule"><h3>Отметки</h3><p>Вступите в клуб и оформляйте предзаказы. Выпечка и десерты не учитываются.</p></div>
+          <div class="rule"><h3>Подарок</h3><p>Каждый седьмой напиток по порядку в корзине бесплатный, включая добавки.</p></div>
+          <div class="rule"><h3>Своя кружка</h3><p>Отметьте её в корзине и получите скидку 20 ₽ на один платный напиток.</p></div>
         </div>
       </div>
     </div>
@@ -502,7 +574,7 @@ const KB_DATA = {
     <div class="wrap">
       <div class="page-head">
         <h1 id="h-addr">Адреса</h1>
-        <p class="muted" style="max-width:62ch">В сети больше сорока кофеен по всему Петербургу. Здесь — несколько точек для примера. Часы работы условные: перед визитом сверьтесь с картами.</p>
+        <p class="muted">Две точки на Васильевском острове. Адреса из учебного проекта, часы работы условные.</p>
       </div>
       <div class="split" style="align-items:start">
         <div class="shops" data-shops data-order-btn style="grid-template-columns:1fr"></div>
@@ -531,29 +603,29 @@ const KB_DATA = {
   <a href="#order"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14l-1.2 12.2A2 2 0 0 1 15.8 21H8.2a2 2 0 0 1-2-1.8zM9 7a3 3 0 0 1 6 0"/></svg>Корзина<span class="badge-n num badge-n-abs" data-cart-count></span></a>
 </nav>
 
-<button class="chat-fab" id="chat-fab" aria-controls="chat" aria-expanded="false">
+<button class="chat-fab" id="chat-fab" aria-label="Бон-бариста" aria-controls="chat" aria-expanded="false">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
-  <span>Помощник</span>
+  <span>Бон-бариста</span>
 </button>
 <section class="chat" id="chat" role="dialog" aria-modal="false" aria-labelledby="chat-title">
   <div class="chat-h">
-    <div class="av" aria-hidden="true">к</div>
-    <div class="who"><b id="chat-title">Помощник Кофебона</b><br><small>Демо-режим · ответы по заготовленным сценариям</small></div>
+    <div class="av" aria-hidden="true">Б.</div>
+    <div class="who"><b id="chat-title">Бон-бариста</b><br><small>За стойкой · Кофебон</small></div>
+    <button class="link-btn" style="color:inherit;font-size:13px" id="restart">Новый диалог</button>
     <button class="icon-btn" id="chat-close" aria-label="Закрыть чат">✕</button>
   </div>
   <div class="chat-log" id="chat-log" aria-live="polite"></div>
   <div class="quick" id="quick">
-    <button type="button">Что выбрать?</button>
-    <button type="button">Как работают бонусы?</button>
-    <button type="button">Где забрать заказ?</button>
-    <button type="button">Как сделать предзаказ?</button>
+    <button>Меню</button><button>Адреса</button><button>Бон-Пасс</button><button>Корзина</button>
   </div>
-  <p class="chat-demo">Модель не подключена. Помощник не знает наличие и не отправляет заказы.</p>
+
   <form class="chat-f" id="chat-form">
     <label for="chat-in" class="sr">Сообщение помощнику</label>
-    <input class="input" id="chat-in" placeholder="Спросите о меню, клубе, адресах" autocomplete="off">
+    <input class="input" id="chat-in" placeholder="Напиши бариста…" maxlength="500" autocomplete="off">
     <button class="btn btn-primary" type="submit" aria-label="Отправить">→</button>
   </form>
+  <div class="chat-demo"><label><input id="cloud" type="checkbox" checked> Сложные вопросы — в Cloudflare AI</label>
+    <div id="chat-status" role="status">Заказы учебные. Не указывай контакты в чате.</div></div>
 </section>
 
 <div class="toasts" id="toasts" aria-live="polite" role="status"></div>
@@ -579,8 +651,11 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   let cart = store.get("cart", []);
   let member = store.get("member", null);
   let lastOrder = store.get("lastOrder", null);
-  let draft = store.get("draft", { shop: D.shops[0].id, time: "asap", comment: "", name: "", phone: "", useBonus: false });
+  let draft = store.get("draft", { shop: D.shops[0].id, time: "asap", comment: "", name: "", phone: "", cup: false });
+  if (!D.shops.some(s => s.id === draft.shop)) { draft.shop = D.shops[0].id; draft.time = "asap"; }
+  const volume = (item, size) => size === "S" && item.small || D.sizes[size].ml;
   const saveCart = () => { store.set("cart", cart); renderCartCount(); };
+  const beverage = item => ["coffee","drinks"].includes(item.cat);
 
   // ---------- images ----------
   function fillImages(root = document) { $$("img[data-img]", root).forEach(i => { if (!i.src) i.src = IMAGES[i.dataset.img]; }); }
@@ -603,7 +678,7 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   }
   function optLabel(item, opt) {
     const parts = [];
-    if (item.drink) parts.push(`${opt.size} · ${D.sizes[opt.size].ml} мл`);
+    if (item.drink) parts.push(`${opt.size} · ${volume(item, opt.size)} мл`);
     else if (item.fixed) parts.push(item.fixed);
     if (item.milk) parts.push((D.milks.find(m => m.id === opt.milk) || D.milks[0]).label.toLowerCase() + " молоко");
     return parts.join(", ");
@@ -627,20 +702,20 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     const el = document.createElement("article");
     el.className = "card";
     const st = { size: "S", milk: "cow" };
-    const sizeCtl = item.drink ? `<div class="seg" role="group" aria-label="Размер: ${esc(item.name)}">${Object.entries(D.sizes).map(([k, v]) => `<button type="button" data-size="${k}" aria-pressed="${k === "S"}" title="${v.ml} мл">${k} · ${v.ml}</button>`).join("")}</div>` : "";
+    const sizeCtl = item.drink ? `<div class="seg" role="group" aria-label="Размер: ${esc(item.name)}">${Object.entries(D.sizes).map(([k, v]) => `<button type="button" data-size="${k}" aria-pressed="${k === "S"}" title="${volume(item, k)} мл">${k} · ${volume(item, k)}</button>`).join("")}</div>` : "";
     const milkCtl = item.milk && !compact ? `<div class="field"><label class="sr" for="milk-${item.id}">Молоко для «${esc(item.name)}»</label><select class="input" id="milk-${item.id}" data-milk>${D.milks.map(m => `<option value="${m.id}">${m.label}${m.add ? " +" + m.add + " ₽" : ""}</option>`).join("")}</select></div>` : "";
     el.innerHTML = `
       <div class="ph"><img data-img="${item.img}" alt="${esc(item.name)}" loading="lazy">${item.tag ? `<span class="tag">${item.tag}</span>` : ""}</div>
       <div class="body">
         <h3>${esc(item.name)}</h3>
         <p class="comp">${esc(item.comp)}</p>
-        <p class="meta" data-meta>${item.drink ? "250 мл" : esc(item.fixed || "")}${item.drink && !item.milk ? " · без молока" : ""}</p>
+        <p class="meta" data-meta>${item.drink ? volume(item, "S") + " мл" : esc(item.fixed || "")}${item.drink && !item.milk ? " · без молока" : ""}</p>
         ${compact ? "" : `<div class="opt-row">${sizeCtl}${milkCtl}</div>`}
         <div class="foot"><span class="price" data-price>${compact && item.drink ? "от " : ""}${rub(unitPrice(item, st))}</span><button class="btn btn-primary btn-sm" type="button" data-add aria-label="Добавить «${esc(item.name)}» в корзину">Добавить</button></div>
       </div>`;
     const upd = () => {
       $("[data-price]", el).textContent = rub(unitPrice(item, st));
-      if (item.drink) $("[data-meta]", el).textContent = D.sizes[st.size].ml + " мл" + (item.milk ? "" : " · без молока");
+      if (item.drink) $("[data-meta]", el).textContent = volume(item, st.size) + " мл" + (item.milk ? "" : " · без молока");
     };
     $$("[data-size]", el).forEach(b => b.addEventListener("click", () => {
       st.size = b.dataset.size;
@@ -696,7 +771,7 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     let items = D.menu.filter(m => m.cat === curCat);
     if (q) {
       const noMilk = /без молок/.test(q);
-      items = D.menu.filter(m => noMilk ? (m.drink && !m.milk) || m.id === "espresso" : (m.name + " " + m.comp).toLowerCase().includes(q));
+      items = D.menu.filter(m => noMilk ? beverage(m) && !m.milk : (m.name + " " + m.comp).toLowerCase().includes(q));
     }
     if (!items.length) {
       g.innerHTML = `<div class="empty" style="grid-column:1/-1"><p class="big">Ничего не нашлось</p><p class="muted">По запросу «${esc(q)}» в меню пусто. Попробуйте другое слово или посмотрите категорию целиком.</p><button class="btn btn-soft" type="button" id="reset-q">Сбросить поиск</button></div>`;
@@ -709,48 +784,55 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   }
 
   // ---------- club ----------
-  const levelFor = total => { const L = D.club.levels; let cur = L[0]; L.forEach(l => { if (total >= l.from) cur = l; }); return cur; };
-  const nextLevel = cur => D.club.levels[D.club.levels.indexOf(cur) + 1] || null;
-  function renderTiers() {
-    const cur = member ? levelFor(member.earned) : null;
-    $("#tiers").innerHTML = D.club.levels.map((l, i) => `
-      <div class="tier ${cur && cur.id === l.id ? "cur" : ""}">
-        <span class="dot" style="background:${l.color}">${i + 1}</span>
-        <div><b>${l.name}</b>${cur && cur.id === l.id ? ' <span class="chip">ваш уровень</span>' : ""}<br><span class="muted small">от ${l.from.toLocaleString("ru-RU")} баллов · ${l.perk}</span></div>
-        <span class="pct">${Math.round(l.rate * 100)}%</span>
-      </div>`).join("");
+  const stamps = () => member?.stamps || 0;
+  function passText(price, count = D.club.count) {
+    const {pass, student, count: limit} = D.club;
+    const plan = (name, cost) => {
+      const threshold = Math.floor(cost / price) + 1;
+      const diff = count * price - cost;
+      return `${name} · ${rub(cost)} (${rub(cost / limit)} за чашку при полном использовании). ` +
+        (threshold <= limit ? `Выгоднее с ${threshold}-й чашки.` : "Не окупается.") +
+        (diff > 0 ? ` Экономия ${rub(diff)}.` : diff < 0 ? ` Разовые покупки дешевле на ${rub(-diff)}.` : " Цена одинакова.");
+    };
+    return `${count} × ${rub(price)} без скидок\n${plan("Обычный", pass)}\n${plan("Студенческий", student)}`;
+  }
+  function renderPass() {
+    const box = $("#tiers");
+    box.innerHTML = `<p>Абонемент на 20 напитков. Учебный расчёт без покупки.</p>
+      <label>Напиток<select class="input" id="pass-drink">${D.menu.filter(beverage).map(m => `<option value="${m.id}">${m.name}</option>`).join("")}</select></label>
+      <label>Количество чашек · <output id="cups"></output><input style="width:100%" id="count" type="range" min="1" max="20" value="20"></label>
+      <p id="estimate" aria-live="polite" style="white-space:pre-line"></p>`;
+    const update = () => {
+      $("#cups").textContent = $("#count").value;
+      $("#estimate").textContent = passText(byId[$("#pass-drink").value].price, +$("#count").value);
+    };
+    box.oninput = update;
+    update();
   }
   function memberCard() {
-    const cur = levelFor(member.earned), nx = nextLevel(cur);
-    const pct = nx ? Math.min(100, Math.round((member.earned - cur.from) / (nx.from - cur.from) * 100)) : 100;
-    return `<div class="member" aria-label="Карта участника клуба">
-      <span class="ring" aria-hidden="true"></span>
-      <div class="row"><div><div class="cap">Клуб «Кофебон» · демо</div><div class="lvl">${cur.name}</div></div>
-      <div style="text-align:right"><div class="cap">Баланс</div><div class="bal">${member.balance.toLocaleString("ru-RU")}</div><div class="small" style="opacity:.8">баллов</div></div></div>
-      <div><div style="font-size:18px;font-weight:700">${esc(member.name)}</div><div class="small" style="opacity:.8">ID ${member.id} · ${esc(member.phone)}</div></div>
-      <div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Прогресс до следующего уровня"><i style="width:${pct}%"></i></div>
-      <div class="small" style="margin-top:8px;opacity:.85">${nx ? `До уровня «${nx.name}» — ${(nx.from - member.earned).toLocaleString("ru-RU")} баллов` : "Максимальный уровень"} · начисляем ${Math.round(cur.rate * 100)}%</div></div>
-    </div>`;
+    return `<div class="member"><h2>${esc(member.name)}</h2><p>${esc(member.id)}</p>
+      <p>До подарка · ${D.club.every - stamps()} из 7</p>
+      <div class="bar"><span style="display:block;height:100%;background:var(--caramel);width:${100 * stamps()/7}%"></span></div></div>`;
   }
   function renderClub() {
     const left = $("#club-left");
     if (member) {
       left.innerHTML = `<div style="display:grid;gap:16px">${memberCard()}
         <div class="panel"><h2 style="font-size:22px">Что дальше</h2>
-        <p class="muted">Покажите ID на кассе или сделайте предзаказ на сайте — баллы начислятся автоматически. В прототипе баллы начисляются за демонстрационные заказы.</p>
+        <p class="muted">Оформите заказ на сайте. Отметки появятся автоматически. Telegram пока работает отдельно.</p>
         <div class="hero-actions"><a class="btn btn-primary" href="#menu">Собрать заказ</a><a class="btn btn-ghost" href="${esc(D.links.telegramBot)}" target="_blank" rel="noopener">Открыть Telegram-бот</a></div>
         <p class="small muted">Telegram-бот учебного проекта: ${esc(D.links.telegramBot)}</p>
         <button class="link-btn" type="button" id="leave" style="justify-self:start">Выйти из демо-клуба и удалить данные</button></div></div>`;
       $("#leave").addEventListener("click", () => { member = null; store.del("member"); renderClub(); toast("Демо-данные клуба удалены"); });
     } else {
       left.innerHTML = `<form class="panel" id="join" novalidate>
-        <div><h2 style="font-size:24px">Вступить в клуб</h2><p class="muted small" style="margin-top:6px">После вступления — ${D.club.welcomeBonus} приветственных баллов.</p></div>
+        <div><h2>Вступить в Бон-клуб</h2></div>
         <div class="field" id="f-name"><label for="j-name">Имя</label><input class="input" id="j-name" autocomplete="given-name" required><span class="err-msg">Как к вам обращаться? Введите имя.</span></div>
         <div class="field" id="f-phone"><label for="j-phone">Телефон</label><input class="input" id="j-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 900 000-00-00" required><span class="err-msg">Введите номер из 11 цифр, например +7 900 000-00-00.</span></div>
         <div class="field" id="f-email"><label for="j-email">Email <span class="muted" style="font-weight:500">— необязательно</span></label><input class="input" id="j-email" type="email" autocomplete="email" placeholder="name@mail.ru"><span class="err-msg">Проверьте адрес: в нём нужны @ и домен.</span></div>
         <div class="field" id="f-agree"><label class="check" for="j-agree"><input type="checkbox" id="j-agree"> <span>Согласен(на) на обработку персональных данных для участия в программе</span></label><span class="err-msg">Без согласия вступить в клуб нельзя.</span></div>
         <button class="btn btn-primary" type="submit">Вступить в клуб</button>
-        <p class="note">Это демонстрация: данные никуда не отправляются и хранятся только в вашем браузере. Предпочитаете мессенджер? <a href="${esc(D.links.telegramBot)}" target="_blank" rel="noopener">Вступить через Telegram-бот</a>.</p>
+        <p class="note">Учебная форма. Используйте вымышленные данные. Они сохраняются только в вашем браузере.</p>
       </form>`;
       $("#j-phone").addEventListener("input", e => { e.target.value = formatPhone(e.target.value); });
       $("#join").addEventListener("submit", e => {
@@ -763,14 +845,14 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
         Object.entries(ok).forEach(([k, v]) => $("#f-" + k).classList.toggle("err", !v));
         const firstBad = Object.keys(ok).find(k => !ok[k]);
         if (firstBad) { $("#f-" + firstBad + " input").focus(); toast("Проверьте поля формы", "bad"); return; }
-        member = { name, phone, email, id: "КБ-" + String(Math.floor(100000 + Math.random() * 900000)), balance: D.club.welcomeBonus, earned: D.club.welcomeBonus, joined: Date.now() };
+        member = { name, phone, email, id: "КБ-" + String(Math.floor(100000 + Math.random() * 900000)), stamps: 0, joined: Date.now() };
         store.set("member", member);
         if (!draft.name) { draft.name = name; draft.phone = phone; store.set("draft", draft); }
-        renderClub(); toast(`Добро пожаловать! Начислено ${D.club.welcomeBonus} баллов`);
+        renderClub(); toast("Добро пожаловать в Бон-клуб!");
         $(".member")?.scrollIntoView({ behavior: "smooth", block: "center" });
       });
     }
-    renderTiers();
+    renderPass();
   }
   function formatPhone(v) {
     let d = v.replace(/\D/g, "");
@@ -807,12 +889,18 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     return { slots, isOpen };
   }
   const whenText = (shop) => { if (draft.time === "asap") return "как можно скорее (≈15 минут)"; const s = timeSlots(shop).slots.find(x => x.value === draft.time); return s ? s.short : "как можно скорее"; };
-  function bonusInfo(sub) {
-    if (!member) return { spend: 0, earn: 0 };
-    const cur = levelFor(member.earned);
-    const spend = draft.useBonus ? Math.min(member.balance, Math.floor(sub * D.club.maxSpendShare)) : 0;
-    const earn = Math.floor((sub - spend) * cur.rate);
-    return { spend, earn, cur };
+  function bonusInfo() {
+    let progress = stamps(), gifts = 0, paid = 0;
+    for (const line of cart) {
+      const item = byId[line.id];
+      if (!beverage(item)) continue;
+      const free = member ? Math.floor((progress + line.qty) / D.club.every) : 0;
+      progress = (progress + line.qty) % D.club.every;
+      gifts += free * unitPrice(item, line.opt);
+      paid += line.qty - free;
+    }
+    const cup = draft.cup && paid ? D.club.cup : 0;
+    return { progress, gifts, paid, cup, spend: gifts + cup };
   }
   function renderOrder() {
     const root = $("#order-root");
@@ -839,7 +927,7 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
                 ${isOpen ? `<option value="asap" ${draft.time === "asap" ? "selected" : ""}>Как можно скорее · ≈15 минут</option>` : ""}
                 ${slots.map(s => `<option value="${s.value}" ${draft.time === s.value ? "selected" : ""}>${s.label}</option>`).join("")}
               </select>
-              <span class="hint">${isOpen ? "Слоты по 15 минут до закрытия кофейни." : "Сейчас кофейня закрыта — можно заказать на завтрашнее утро."}</span>
+              <span class="hint">${isOpen ? "Слоты по 15 минут до закрытия кофейни." : "Сейчас кофейня закрыта. Выберите доступное время."}</span>
             </div>
           </section>
           <section class="box" aria-labelledby="o2"><h2 id="o2"><span class="n">2</span>Ваш заказ</h2>
@@ -897,15 +985,15 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       <div style="display:grid;gap:8px">
         <div class="sum-row"><span>Позиций</span><span>${cartCount()}</span></div>
         <div class="sum-row"><span>Сумма</span><span>${rub(sub)}</span></div>
-        ${member ? `<label class="check" for="o-bonus"><input type="checkbox" id="o-bonus" ${draft.useBonus ? "checked" : ""} ${member.balance ? "" : "disabled"}><span>Списать баллы (баланс ${member.balance.toLocaleString("ru-RU")}, до 30% заказа)</span></label>
-          ${b.spend ? `<div class="sum-row"><span>Баллами</span><span>−${rub(b.spend)}</span></div>` : ""}` : ""}
+        ${b.paid ? `<label class="check"><input type="checkbox" id="o-cup" ${draft.cup ? "checked" : ""}>Своя кружка · −20 ₽</label>` : ""}
+        ${b.gifts ? `<div class="sum-row"><span>Подарок Бон-клуба</span><span>−${rub(b.gifts)}</span></div>` : ""}
         <div class="sum-row total"><span>К оплате</span><span>${rub(sub - b.spend)}</span></div>
-        ${member ? `<p class="small" style="color:var(--sage);font-weight:700">+${b.earn} баллов за заказ (уровень «${b.cur.name}»)</p>` : `<p class="small muted">Участники клуба получают баллы за каждый заказ. <a href="#club">Вступить</a></p>`}
+        ${member ? `<p>После заказа до подарка · ${7-b.progress} нап.</p>` : `<a href="#club">Каждый седьмой напиток в подарок · Вступить</a>`}
         <p class="small muted">Заберёте: ${esc(shop.name)}, ${whenText(shop)}. Оплата при получении.</p>
         <button class="btn btn-primary" type="submit" style="width:100%" ${$("#o-time") && !$("#o-time").options.length ? "disabled" : ""}>Оформить предзаказ · ${rub(sub - b.spend)}</button>
         <p class="small muted" style="text-align:center">Демонстрация: заказ сохранится только в браузере</p>
       </div>`;
-    $("#o-bonus")?.addEventListener("change", e => { draft.useBonus = e.target.checked; store.set("draft", draft); renderSum(); });
+    $("#o-cup")?.addEventListener("change", e => { draft.cup = e.target.checked; store.set("draft", draft); renderSum(); });
   }
   function submitOrder(e) {
     e.preventDefault();
@@ -913,17 +1001,21 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     Object.entries(ok).forEach(([k, v]) => $("#of-" + k).classList.toggle("err", !v));
     const bad = Object.keys(ok).find(k => !ok[k]);
     if (bad) { $("#of-" + bad + " input").focus(); toast("Заполните контакты", "bad"); return; }
+    finishOrder();
+  }
+  function finishOrder(guest = false) {
+    if (!cart.length) return;
     const sub = cartTotal(), b = bonusInfo(sub), shop = D.shops.find(s => s.id === draft.shop);
     const eta = draft.time === "asap" ? "сегодня к " + new Date(Date.now() + 15 * 60000).toTimeString().slice(0, 5) : whenText(shop);
     lastOrder = {
       no: "№ " + String(Math.floor(1000 + Math.random() * 9000)),
       items: cart.map(l => ({ name: byId[l.id].name, opt: optLabel(byId[l.id], l.opt), qty: l.qty, sum: unitPrice(byId[l.id], l.opt) * l.qty })),
-      sub, spend: b.spend, earn: b.earn, total: sub - b.spend, shop: shop.name, district: shop.district, time: eta, comment: draft.comment.trim(), name: draft.name.trim(), phone: draft.phone, at: Date.now(),
+      sub, spend: b.spend, clubDiscount: true, total: sub - b.spend, shop: shop.name, district: shop.district, time: eta, comment: draft.comment.trim(), name: guest ? "Гость" : draft.name.trim(), phone: guest ? "" : draft.phone, at: Date.now(),
     };
-    if (member) { member.balance = member.balance - b.spend + b.earn; member.earned += b.earn; store.set("member", member); }
+    if (member) { member.stamps = b.progress; store.set("member", member); }
     store.set("lastOrder", lastOrder);
-    cart = []; saveCart(); draft.comment = ""; draft.useBonus = false; store.set("draft", draft);
-    location.hash = "done";
+    cart = []; saveCart(); draft.comment = ""; draft.cup = false; store.set("draft", draft);
+    if (!guest) location.hash = "done"; else if (route === "order" || route === "done") renderOrder();
   }
   function renderDone() {
     const root = $("#order-root");
@@ -936,13 +1028,12 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       <dl class="kv">
         <dt>Где забрать</dt><dd>${esc(o.shop)}<br><span class="small muted" style="font-weight:500">${esc(o.district)}</span></dd>
         <dt>Когда</dt><dd>${o.time.charAt(0).toUpperCase() + o.time.slice(1)}</dd>
-        <dt>Получатель</dt><dd>${esc(o.name)}, ${esc(o.phone)}</dd>
+        <dt>Получатель</dt><dd>${esc(o.name)}${o.phone ? ", " + esc(o.phone) : ""}</dd>
         ${o.comment ? `<dt>Комментарий</dt><dd style="font-weight:500">${esc(o.comment)}</dd>` : ""}
       </dl>
       <div class="lines">${o.items.map(i => `<div class="sum-row"><span>${esc(i.name)} × ${i.qty}<br><span class="small muted">${esc(i.opt)}</span></span><b>${rub(i.sum)}</b></div>`).join("")}</div>
-      ${o.spend ? `<div class="sum-row"><span>Оплачено баллами</span><span>−${rub(o.spend)}</span></div>` : ""}
+      ${o.spend ? `<div class="sum-row"><span>Скидка</span><span>−${rub(o.spend)}</span></div>` : ""}
       <div class="sum-row total"><span>К оплате при получении</span><span>${rub(o.total)}</span></div>
-      ${o.earn ? `<p style="color:var(--sage);font-weight:700">+${o.earn} баллов начислено в демо-клубе</p>` : ""}
       <p class="note">Когда сайт подключат к серверу кофейни, здесь появится статус приготовления. Сейчас это только демонстрация оформления.</p>
       <div class="hero-actions"><a class="btn btn-primary" href="#menu">Заказать ещё</a><a class="btn btn-ghost" href="#home">На главную</a></div>
     </div>`;
@@ -962,17 +1053,54 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     if (route === "club") renderClub();
     if (route === "order" || route === "done") renderOrder();
     if (route === "home") renderHome();
+    mountChat();
     fillImages();
     window.scrollTo({ top: 0 });
-    document.title = { home: "Кофебон — кофе по пути", menu: "Меню — Кофебон", club: "Клуб — Кофебон", addresses: "Адреса — Кофебон", order: "Предзаказ — Кофебон", done: "Заказ оформлен — Кофебон" }[route];
+    document.title = { home: standalone ? "Бон-бариста · Кофебон" : "Кофебон — кофе по пути", menu: "Меню — Кофебон", club: "Клуб — Кофебон", addresses: "Адреса — Кофебон", order: "Предзаказ — Кофебон", done: "Заказ оформлен — Кофебон" }[route];
   }
   window.addEventListener("hashchange", go);
+  window.addEventListener("storage", event => {
+    if (!event.key?.startsWith("kofebon:")) return;
+    cart = store.get("cart", []);
+    member = store.get("member", null);
+    lastOrder = store.get("lastOrder", null);
+    if (event.key === "kofebon:draft" && route !== "order") draft = store.get("draft", draft);
+    renderCartCount();
+    if (route === "club" && event.key === "kofebon:member") renderClub();
+    if (route === "order" && event.key !== "kofebon:draft") renderOrder();
+    if (route === "done" && event.key === "kofebon:lastOrder") renderDone();
+  });
   $("#q").addEventListener("input", renderMenu);
 
   // ---------- chat ----------
   const chat = $("#chat"), fab = $("#chat-fab"), log = $("#chat-log");
+  const standalone = document.body.classList.contains("standalone");
+  if (standalone) {
+    $("#bon-link").href = "https://lice22r.github.io/CoffeBonTestProject/";
+    $("#bon-link").textContent = "На сайт ↗";
+    $(".nav a").textContent = "К чату";
+  }
   let chatStarted = false;
+  function mountChat() {
+    const inline = route === "home";
+    document.body.classList.toggle("standalone",standalone && inline);
+    (inline ? $("#bon-slot") : document.body).append(chat);
+    chat.setAttribute("role",inline ? "region" : "dialog");
+    chat.classList.remove("on");
+    fab.style.display = "";
+    fab.setAttribute("aria-expanded","false");
+    if (inline && !chatStarted) {chatStarted=true;botSay(greet());}
+    if (inline) log.scrollTop = log.scrollHeight;
+  }
+  $$(".bon-examples button").forEach(b=>b.onclick=()=>ask(b.textContent));
   function openChat(open) {
+    if (route === "home") {
+      if (open) {
+        chat.scrollIntoView({block:"center"});
+        $("#chat-in").focus({preventScroll:true});
+      }
+      return;
+    }
     chat.classList.toggle("on", open); fab.setAttribute("aria-expanded", String(open));
     fab.style.display = open && innerWidth <= 760 ? "none" : "";
     if (open) {
@@ -993,42 +1121,220 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     }
     log.append(m); log.scrollTop = log.scrollHeight;
   }
-  const botSay = r => setTimeout(() => say(r.text, "bot", r.acts || []), 250);
-  const nav = h => () => { location.hash = h; if (innerWidth <= 760) openChat(false); };
+  const fresh = () => ({ filters: {}, item: null, qty: 1, step: "", matches: [] });
+  let session = fresh();
+  const reply = (text, ...acts) => ({text, acts});
+  const choice = (label, query = label) => [label, () => ask(query)];
+  const link = (label, hash) => [label, () => { openChat(false); location.hash = hash; }];
+  function botSay(r) { say(r.text, "bot", r.acts); }
   function greet() {
-    return { text: `Привет${member ? ", " + member.name : ""}! Я помощник Кофебона в демо-режиме. Подскажу по меню, клубу, адресам и предзаказу. С чего начнём?` };
+    return reply("Привет! Я Бон-бариста. Помогу подобрать напиток по вкусу и бюджету и собрать учебный предзаказ.",
+      choice("Чем отличается латте от капучино?"), choice("Холодный кофе"), choice("С молоком"),
+      choice("Без молока до 200 ₽"), choice("Бон-клуб"));
+  }
+  $("#meet-bon").onclick = () => openChat(true);
+  $("#restart").onclick = () => {
+    cancelCloud();
+    session = fresh(); log.replaceChildren(); $("#chat-in").value = "";
+    botSay(greet()); $("#chat-in").focus();
+  };
+  const names = [
+    [/айс[- ]?лат/, "ice-latte"], [/тыкв/, "pumpkin"], [/кап+у[чш]+ин/, "cappuccino"],
+    [/колд|апельсин/, "coldbrew"], [/америк/, "americano"], [/лат+е/, "latte"],
+    [/фл[еэ]т/, "flatwhite"], [/канзас|раф/, "raf-kansas"], [/э[к]?спрес/, "espresso"],
+    [/травян/, "herbal"], [/чай/, "tea"], [/круас/, "croissant"], [/маффин/, "muffin"],
+    [/блин/, "crepes"], [/панкей/, "pancakes"], [/печень/, "cookies"], [/торт/, "carrot"],
+    [/макарон/, "macarons"], [/чизкей/, "cheesecake"], [/эклер/, "eclair"]
+  ];
+  const normalize = s => s.toLowerCase().replaceAll("ё","е").trim();
+  function findItem(t) {
+    return byId[names.find(([rx]) => rx.test(t))?.[1]] ||
+      D.menu.find(m => t.includes(normalize(m.name)));
+  }
+  function parseFilters(t) {
+    const f = {};
+    const amount = t.match(/(?:до|максимум|бюджет|дешевле|не дороже|за)\s*(\d+)|(\d+)\s*(?:₽|руб)/);
+    if (amount) f.limit = Number(amount[1] || amount[2]);
+    if (/без молок|черн|немолоч/.test(t)) f.milk = false;
+    else if (/с молок|молочн|пенк/.test(t)) f.milk = "cow";
+    const milk = D.milks.find(m => t.includes(normalize(m.label).slice(0,4)));
+    if (milk && f.milk !== false) f.milk = milk.id;
+    if (/холод|ледян|льдом|освеж/.test(t)) f.cold = true;
+    if (/горяч|согре/.test(t)) f.cold = false;
+    if (/без сахар|неслад|без сироп/.test(t)) f.plain = true;
+    if (/средн(ий|его|юю)(?!\s*пр)|350\s*мл|(?:^|\s)[мm]$/i.test(t)) f.size = "M";
+    if (/больш|450\s*мл|(?:^|\s)l$/.test(t)) f.size = "L";
+    if (/малень|(?:250|280)\s*мл|(?:^|\s)s$/.test(t)) f.size = "S";
+    return f;
+  }
+  function options(m) {
+    const f = session.filters;
+    return {size: m.drink ? f.size || "S" : "", milk: m.milk ? f.milk || "cow" : ""};
+  }
+  const cost = m => unitPrice(m, options(m));
+  function recommend(t) {
+    const f = session.filters;
+    session.item = null; session.step = "";
+    if (/десерт|сладкое/.test(t)) f.cat = "desserts";
+    else if (/выпеч/.test(t)) f.cat = "bakery";
+    else if (/без кофе|другие напитки/.test(t)) f.cat = "drinks";
+    else if (/кофе/.test(t)) f.cat = "coffee";
+    const matches = D.menu.filter(m => m.cat === (f.cat || "coffee") && fits(m,f));
+    const extra = [choice("Всё меню"),link("Открыть каталог","menu")];
+    session.matches = matches;
+    if (!matches.length) return reply("Такого сочетания нет. Измени бюджет или сбрось фильтры кнопкой «Всё меню».", ...extra);
+    return reply(`${D.categories.find(c => c.id === matches[0].cat).label} · выбери позицию`,
+      ...matches.map(m => choice(`${m.name} · ${rub(cost(m))}`, m.name)),
+      choice("Выпечка"), choice("Десерты"), choice("Другие напитки"), ...extra);
+  }
+  function fits(m,f) {
+      if (f.limit != null && unitPrice(m, {size:f.size || "S",milk:f.milk || "cow"}) > f.limit) return false;
+      if (!beverage(m)) return true;
+      if (f.milk != null && !!m.milk !== !!f.milk) return false;
+      if (f.size && !m.drink) return false;
+      if (f.plain && !["americano","espresso","latte","flatwhite","cappuccino","ice-latte","tea","herbal"].includes(m.id)) return false;
+      return f.cold == null || f.cold === ["coldbrew","ice-latte"].includes(m.id);
+  }
+  function preview(m) {
+    const f = session.filters;
+    if (beverage(m) && f.milk != null && !!f.milk !== !!m.milk) {
+      session.item = null; session.step = "";
+      return reply(m.name + " не подходит под выбранное условие по молоку.",choice("Подбери кофе"),choice("Всё меню"));
+    }
+    session.item = m; session.step = "preview";
+    const opt = options(m), total = cost(m) * session.qty;
+    const actions = [choice("В корзину","Добавить в корзину")];
+    if (m.drink) actions.push(...Object.keys(D.sizes).map(k => choice(k+" · "+volume(m,k)+" мл",k)));
+    if (m.milk) actions.push(choice("Выбрать молоко"));
+    return reply(`${m.name} · ${session.qty} шт.\n${m.comp}\n${optLabel(m,opt)} · ${rub(total)}` +
+      (total > session.filters.limit ? "\nСумма выше указанного бюджета." : ""), ...actions, choice("Отмена"));
+  }
+  function showCart(confirm = false) {
+    if (!cart.length) return reply("Корзина пока пуста.",choice("Меню"));
+    const shop = D.shops.find(x => x.id === draft.shop);
+    const b = bonusInfo();
+    const lines = cart.map(l => `${byId[l.id].name} · ${optLabel(byId[l.id],l.opt)} × ${l.qty}`);
+    const total = cartTotal() - b.spend;
+    const summary = lines.join("\n") + (b.spend ? `\nСкидка ${rub(b.spend)}` : "") + `\nИтого ${rub(total)}`;
+    if (!confirm) return reply(summary, choice("Выбрать точку","Адреса"),link("Изменить корзину","order"),choice("Меню"));
+    const {slots,isOpen} = timeSlots(shop);
+    if (!slots.some(x => x.value === draft.time)) draft.time = isOpen ? "asap" : slots[0]?.value;
+    if (!draft.time) return reply("Нет времени для самовывоза.",link("К предзаказу","order"));
+    session.step = "confirm";
+    session.snapshot = JSON.stringify([cart,draft,total]);
+    return reply(summary + `\n${shop.name} · ${whenText(shop)}\nУчебный заказ на всю корзину, без отправки в кофейню.`,
+      choice("Подтвердить предзаказ"), link("Изменить время или состав","order"), choice("Отмена"));
   }
   function answer(q) {
-    const t = q.toLowerCase();
-    if (/выбра|посовет|что взять|что выпить|рекоменд|вкусн/.test(t)) {
-      const sweet = /слад|десерт/.test(t);
-      return { text: sweet
-        ? "Под сладкое настроение — раф «Канзас» с арахисовой пастой и чизкейк с солёной карамелью. Если хочется полегче — флэт уайт и макарон."
-        : "Если нужно проснуться — флэт уайт: в нём больше кофе и меньше молока. Мягкий вариант — капучино. Хочется чего-то особенного — наш раф «Канзас» с арахисовой пастой. К кофе хорошо идёт круассан.\n\nНаличие в конкретной кофейне я не знаю — его покажет бариста.",
-        acts: [["Открыть меню кофе", () => { curCat = "coffee"; nav("menu")(); }], ["Добавить капучино S", () => { addToCart("cappuccino", { size: "S", milk: "cow" }); }]] };
+    const t = normalize(q), s = session;
+    if (/отмен|передум|сброс/.test(t)) {
+      session = fresh();
+      return reply("Выбор сброшен. Корзина сохранена.",choice("Меню"),choice("Корзина"));
     }
-    if (/бонус|балл|клуб|уров|скидк|кэшб|лояльн/.test(t)) {
-      const L = D.club.levels.map(l => `${l.name} — от ${l.from} баллов, ${Math.round(l.rate * 100)}%`).join("\n");
-      return { text: `В демо-программе 1 балл = 1 ₽. Баллы начисляются процентом от заказа, оплатить ими можно до 30% суммы. За вступление — ${D.club.welcomeBonus} баллов.\n\n${L}\n\nУсловия придуманы для прототипа, это не правила компании.${member ? `\n\nУ вас сейчас ${member.balance} баллов.` : ""}`,
-        acts: [[member ? "Моя карта" : "Вступить в клуб", nav("club")]] };
+    if (/аллерг|непереносим/.test(t)) return reply("В учебном меню нет полных данных об аллергенах. Уточни состав и риск перекрёстного контакта у бариста.");
+    if (s.step === "confirm" && /^(подтвердить предзаказ|да|подтверждаю)$/.test(t)) {
+      if (!cart.length || s.snapshot !== JSON.stringify([cart,draft,cartTotal()-bonusInfo().spend])) return showCart(true);
+      finishOrder(true); session = fresh();
+      return reply(`Демо-заказ ${lastOrder.no} сохранён в этом браузере. В кофейню он не отправлен.`,link("Посмотреть заказ","done"),choice("Меню"));
     }
-    if (/где|адрес|забрат|кофейн|рядом|метро|часы|работа/.test(t)) {
-      return { text: "Забрать предзаказ можно в выбранной кофейне на стойке выдачи — назовите номер заказа. Для примера в прототипе есть:\n" + D.shops.map(s => `• ${s.name} — ${s.district}`).join("\n") + "\n\nЧасы работы на сайте условные, перед визитом сверьтесь с картами.",
-        acts: [["Все адреса", nav("addresses")]] };
+    if (s.step === "confirm") s.step = "";
+    const ordinal = /перв(ый|ое)/.test(t) ? 0 : /втор(ой|ое)/.test(t) ? 1 : /трет(ий|ье)/.test(t) ? 2 : -1;
+    const m = findItem(t) || s.matches[ordinal];
+    if (/пасс|абонемент|подписк|студен/.test(t)) {
+      const drink = m && beverage(m) ? m : byId.cappuccino;
+      return reply(`Бон-Пасс · 20 напитков\n${drink.name}\n` + passText(drink.price),link("Рассчитать свой вариант","club"));
     }
-    if (/предзаказ|заказ|очеред|корзин|оформ/.test(t)) {
-      return { text: `Предзаказ в три шага: выберите кофейню и время, соберите напитки и выпечку, оставьте имя и телефон. ${cart.length ? `В корзине уже ${cartCount()} поз. на ${rub(cartTotal())}.` : "Корзина пока пуста."}\n\nВажно: сейчас сайт работает в демо-режиме, заказ в кофейню не уходит.`,
-        acts: cart.length ? [["Перейти к оформлению", nav("order")]] : [["Собрать заказ", nav("menu")]] };
+    if (/клуб|бонус|скидк|кружк|балл/.test(t)) return reply("Каждый седьмой напиток в подарок. Со своей кружкой −20 ₽ на один платный напиток. Отметь её в корзине." +
+      (member ? ` До подарка осталось ${7-stamps()}.` : ""),link("Бон-клуб","club"));
+    const shop = /средн.*(?:пр\.|просп|67)|средний пр/.test(t) || (s.step === "place" && /^средний$/.test(t)) ? D.shops[0] :
+      /9[- ]?я|девят|линия/.test(t) ? D.shops[1] : null;
+    if (shop) {
+      draft.shop = shop.id; store.set("draft",draft);
+      if (route === "order") renderOrder();
+      return cart.length ? showCart(true) : reply("Выбрана точка «"+shop.name+"». Что приготовить?",choice("Меню"));
     }
-    if (/молок|овся|безлакт|кокос|миндал/.test(t)) {
-      return { text: "К молочным напиткам можно выбрать молоко: " + D.milks.map(m => m.label.toLowerCase() + (m.add ? ` (+${m.add} ₽)` : "")).join(", ") + ". Выбор — прямо в карточке напитка в меню.", acts: [["Открыть меню", nav("menu")]] };
+    if (/адрес|васьк|васил|где|точк|забрать|самовывоз/.test(t)) {
+      s.step = "place";
+      return reply("Обе кофейни на Васильевском острове. Выбери точку самовывоза.",...D.shops.map(x => choice(x.name)));
     }
-    if (/собак|пёс|пес|dog/.test(t)) return { text: "С собаками рады видеть во всех кофейнях из прототипа — отмечено на карточках адресов." };
-    if (/цен|сколько|стоит/.test(t)) return { text: "Цены видны в карточках меню и пересчитываются при выборе размера и молока. В прототипе цены демонстрационные.", acts: [["Открыть меню", nav("menu")]] };
-    if (/привет|здрав|добр/.test(t)) return greet();
-    return { text: "Я пока умею отвечать только на вопросы о меню, клубе, адресах и предзаказе — в демо-режиме без подключённой модели. Попробуйте одну из кнопок ниже." };
+    if (/выбрать молоко/.test(t) && s.item?.milk) return reply("Какое молоко добавить?",...D.milks.map(x => choice(x.label+" · "+rub(x.add),x.label)));
+    if (/меню|ассортимент/.test(t)) { session = fresh(); return recommend(t); }
+    const filters = parseFilters(t);
+    if (/подешевле|дешевле/.test(t) && s.item && !filters.limit) filters.limit = cost(s.item) - 1;
+    Object.assign(s.filters,filters);
+    if (m) {
+      const quantity = t.match(/(?:^|\s)([1-9]|1\d|20)\s+(?=[а-я])/);
+      s.qty = quantity ? +quantity[1] : /(?:^|\s)(два|две)\s/.test(t) ? 2 : 1;
+      return preview(m);
+    }
+    if (/добав|беру|закаж|заказ|хочу его/.test(t) && s.step === "preview") {
+      const item = s.item;
+      for(let i=0;i<s.qty;i++) addToCart(item.id,options(item));
+      session = fresh();
+      session.step = "place";
+      if (route === "order") renderOrder();
+      return reply(`${item.name} × ${s.qty} в корзине. Где заберёшь?`, ...D.shops.map(x=>choice(x.name)),choice("Корзина"),choice("Меню"));
+    }
+    if (/корзин|заказ/.test(t)) return showCart();
+    if (filters.limit != null && !filters.size && !filters.milk) return recommend(t);
+    if (Object.keys(filters).length && s.step === "preview" && s.item.drink &&
+        (!("milk" in filters) || !!filters.milk === !!s.item.milk) && !("cold" in filters)) return preview(s.item);
+    if (Object.keys(filters).length || /кофе|выбрать|посовет|порекоменд|десерт|выпеч|напит/.test(t)) return recommend(t);
+    if (/привет|здравств/.test(t)) return greet();
+    return {...reply("Уточни, пожалуйста, что подобрать. Например, «холодный кофе до 300 ₽».",choice("Меню"),choice("Адреса"),choice("Бон-клуб")), uncertain:true};
   }
-  function ask(q) { if (!q.trim()) return; say(q, "me"); botSay(answer(q)); }
+  const endpoint = "https://kofebon-barista.lice-fucking-tmp.workers.dev/chat";
+  const cloud = $("#cloud"), statusLine = $("#chat-status");
+  let pending;
+  function cancelCloud() {
+    pending?.abort();
+    pending = null;
+    statusLine.textContent = cloud.checked ? "Не указывай контакты в сообщениях" : "Учебный чат · Заказы остаются в браузере";
+  }
+  cloud.onchange = cancelCloud;
+  if (location.protocol === "file:") {
+    cloud.checked = false; cloud.disabled = true;
+    statusLine.textContent = "Локальный файл · Доступен автономный чат";
+  }
+  async function ask(q) {
+    if (!q.trim()) return;
+    cancelCloud();
+    $$(".acts button",log).forEach(b=>b.disabled=true);
+    say(q,"me");
+    const complex = /сравни|чем отлич|разниц|почему|посоветуй|уютн|настроени|взбодр|крепче|помягче|сочета|что лучше|не люблю|не горьк|необычн/i.test(q);
+    const privateOrAction = /@|https?:|почт|зовут|(?:\d[ ()+-]*){7}|аллерг|непереносим|телефон|заказ|корзин|отмен|подтверд|добав|беру|адрес|клуб|пасс/i.test(q);
+    const useAI = cloud.checked && !cloud.disabled && !privateOrAction;
+    const fallback = useAI && complex ? null : answer(q);
+    if (!useAI || (fallback && !fallback.uncertain)) return botSay(fallback);
+    const controller = pending = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25000);
+    statusLine.textContent = "Gemma подбирает ответ…";
+    try {
+      const filters = {...session.filters,...parseFilters(normalize(q))};
+      const allowed = D.menu.filter(m => fits(m,filters) && (!filters.cat || m.cat === filters.cat)).map(m=>m.id);
+      const response = await fetch(endpoint, {
+        method:"POST", headers:{"Content-Type":"application/json"}, signal:controller.signal,
+        credentials:"omit", referrerPolicy:"no-referrer",
+        body: JSON.stringify({question:q, allowed, selected:session.item?.id})
+      });
+      if (!response.ok) throw Error();
+      const data = await response.json();
+      if (pending !== controller) return;
+      if (!data.text || typeof data.text !== "string" || !Array.isArray(data.ids)) throw Error();
+      session = fresh();
+      session.filters = filters;
+      session.matches = data.ids.filter(id=>allowed.includes(id)).slice(0,3).map(id=>byId[id]);
+      botSay(reply("Gemma · " + data.text, ...session.matches.map(m=>choice(m.name+" · "+rub(cost(m)),m.name)),choice("Меню")));
+      statusLine.textContent = "Ответ ИИ · Цены рассчитаны сайтом";
+    } catch {
+      if (pending !== controller) return;
+      statusLine.textContent = "ИИ недоступен · Автономный режим";
+      botSay(fallback || answer(q));
+    } finally {
+      clearTimeout(timeout);
+      if (pending === controller) pending = null;
+    }
+  }
   $$("#quick button").forEach(b => b.addEventListener("click", () => ask(b.textContent)));
   $("#chat-form").addEventListener("submit", e => { e.preventDefault(); const i = $("#chat-in"); ask(i.value); i.value = ""; });
 
