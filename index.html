@@ -559,8 +559,9 @@ const KB_DATA = {
       <div class="page-head">
         <span class="demo-tag">Условия программы придуманы для прототипа и не являются условиями компании</span>
         <h1 id="h-club">Бон-клуб</h1>
-        <p class="muted">Каждый седьмой напиток в подарок. Отметки хранятся в этом браузере.</p>
+        <p class="muted">Каждый седьмой напиток в подарок. Без привязки к Telegram отметки хранятся только в браузере.</p>
       </div>
+      <div class="panel" id="tg-panel" style="margin-bottom:20px"></div>
       <div class="club-grid">
         <div id="club-left"></div>
         <div class="panel">
@@ -794,7 +795,94 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   }
 
   // ---------- club ----------
-  const stamps = () => member?.stamps || 0;
+  const botAPI = "https://kofebon-telegram.lice-fucking-tmp.workers.dev";
+  const incoming = location.hash.match(/^#connect-([a-f0-9]{32})$/)?.[1];
+  if (incoming) history.replaceState(null,"","#club");
+  let tg = null, ticket = incoming, busy = false, previousAttempt;
+  const stamps = () => tg?.stamps ?? member?.stamps ?? 0;
+  async function botRequest(path, token, body = {}) {
+    const res = await fetch(botAPI + path, { method:"POST", credentials:"omit", referrerPolicy:"no-referrer",
+      headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
+      body:JSON.stringify(body), signal:AbortSignal.timeout(12000) });
+    if (!res.ok) throw new Error(String(res.status));
+    return res.json();
+  }
+  function showAccount() {
+    const box = $("#tg-panel");
+    if (ticket) {
+      box.innerHTML = '<h2>Вход через Telegram</h2><p>Продолжай, только если сам запросил эту ссылку в @CoffeBonBot. Заказы и отметки станут общими с ботом на время входа. Телефон, имя и комментарии не отправляются.</p><div class="hero-actions"><button class="btn btn-primary" id="tg-in">Подключить мой Бон-клуб</button><button class="btn btn-soft" id="tg-cancel">Отмена</button></div>';
+      $("#tg-cancel").onclick = () => {ticket=null; renderClub()};
+      $("#tg-in").onclick = async e => {
+        e.target.disabled = true;
+        const key = ticket; ticket = null;
+        try {
+          const {token} = await botRequest("/connect",key);
+          tg = {...await botRequest("/profile",token),token};
+          try {sessionStorage.setItem("bon-session",token)} catch {}
+          toast("Бон-клуб подключён");
+        } catch {toast("Не удалось войти. Запроси новую ссылку через /link","bad")}
+        renderClub();
+      };
+    } else if (tg) {
+      box.innerHTML = `<h2>Бон-клуб · Telegram</h2><p>Отметок: ${tg.stamps} из 7. Общие заказы доступны в /orders. Вход действует до суток в этой вкладке.</p>
+        <div>${tg.orders.map(o=>`<p>№ ${esc(o.no.slice(0,12))} · ${esc(o.shop)} · ${rub(o.total)}</p>`).join("") || "Пока нет заказов"}</div>
+        <div class="hero-actions"><a class="btn btn-primary" href="#menu">В меню</a><button class="btn btn-soft" id="tg-refresh">Обновить</button><button class="btn btn-ghost" id="tg-out">Выйти</button></div>`;
+      $("#tg-refresh").onclick = () => refreshAccount(tg.token);
+      $("#tg-out").onclick = async () => {
+        const {token} = tg;
+        tg = null; previousAttempt=null;
+        try { sessionStorage.removeItem("bon-session") } catch {}
+        renderClub();
+        try {await botRequest("/logout",token)} catch {toast("Вход удалён на устройстве. Серверный сеанс истечёт в течение суток.","bad")}
+      };
+    } else {
+      box.innerHTML = `<h3>Один Бон-клуб с Telegram</h3><p>В боте отправь /link и открой личную ссылку. Новые заказы и отметки будут общими. Гостевые отметки останутся в браузере.</p><a class="btn btn-soft" href="${D.links.telegramBot}?start=link" target="_blank" rel="noopener">Открыть @CoffeBonBot</a>`;
+    }
+  }
+  async function refreshAccount(token) {
+    try {
+      const profile = await botRequest("/profile",token);
+      if (sessionStorage.getItem("bon-session") !== token) return;
+      tg = {...profile,token};
+      if (route==="club") renderClub();
+      if (route==="order") renderOrder();
+    } catch (e) {
+      if(e.message==="401") {
+        sessionStorage.removeItem("bon-session");tg=null;
+        if(route==="club")renderClub();
+      }
+      toast("Не удалось обновить клуб. Для входа используй /link","bad");
+    }
+  }
+  async function submitLinked() {
+    if (busy || !tg || !cart.length) return;
+    if (cartCount()>20) return toast("В общем заказе максимум 20 позиций","bad");
+    const {token}=tg, shop = D.shops.find(x=>x.id===draft.shop);
+    const b=bonusInfo(), total=cartTotal()-b.spend;
+    const body = {cart:cart.flatMap(line=>Array.from({length:line.qty},()=>({id:line.id,...line.opt}))),
+      shop:shop.id,time:draft.time,cup:!!draft.cup,stamps:stamps(),total};
+    const signature=JSON.stringify(body);
+    if(previousAttempt?.signature!==signature) previousAttempt={signature,key:crypto.randomUUID().replaceAll("-","")};
+    const snapshot=JSON.stringify(cart);
+    const receipt={items:cart.map(l=>({name:byId[l.id].name,opt:optLabel(byId[l.id],l.opt),qty:l.qty,sum:unitPrice(byId[l.id],l.opt)*l.qty})),
+      spend:b.spend,total,shop:shop.name,district:shop.district,time:whenText(shop),name:"Бон-клуб",phone:"",comment:"",at:Date.now()};
+    busy=true;
+    const form=$("#order-form"); form.inert=true;
+    try {
+      const result=await botRequest("/order",token,{...body,key:previousAttempt.key});
+      if(tg?.token!==token)return;
+      lastOrder={...receipt,no:"№ "+result.no.slice(0,12)};
+      tg.stamps=result.stamps;
+      tg.orders=[{...lastOrder,no:result.no},...tg.orders].slice(0,5);
+      if(JSON.stringify(cart)===snapshot){cart=[];saveCart();draft.cup=false;store.set("draft",draft)}
+      previousAttempt=null;
+      location.hash="done";
+    } catch (e) {
+      if(e.message==="409"){
+        await refreshAccount(token);toast("Условия изменились. Проверь сумму ещё раз.","bad");
+      } else toast("Нет подтверждения. Проверь /orders в Telegram, корзина сохранена.","bad");
+    } finally {busy=false;form.inert=false}
+  }
   function passText(price, count = D.club.count) {
     const {pass, student, count: limit} = D.club;
     const plan = (name, cost) => {
@@ -825,11 +913,14 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       <div class="bar"><span style="display:block;height:100%;background:var(--caramel);width:${100 * stamps()/7}%"></span></div></div>`;
   }
   function renderClub() {
+    showAccount();
     const left = $("#club-left");
+    left.hidden=!!(tg || ticket);
+    if(left.hidden){left.innerHTML="";renderPass();return}
     if (member) {
       left.innerHTML = `<div style="display:grid;gap:16px">${memberCard()}
         <div class="panel"><h2 style="font-size:22px">Что дальше</h2>
-        <p class="muted">Оформите заказ на сайте. Отметки появятся автоматически. Telegram пока работает отдельно.</p>
+        <p class="muted">Оформите заказ на сайте. Отметки появятся автоматически. Чтобы пользоваться общим клубом с ботом, войдите через Telegram.</p>
         <div class="hero-actions"><a class="btn btn-primary" href="#menu">Собрать заказ</a><a class="btn btn-ghost" href="${esc(D.links.telegramBot)}" target="_blank" rel="noopener">Открыть Telegram-бот</a></div>
         <p class="small muted">Telegram-бот учебного проекта: ${esc(D.links.telegramBot)}</p>
         <button class="link-btn" type="button" id="leave" style="justify-self:start">Выйти из демо-клуба и удалить данные</button></div></div>`;
@@ -904,7 +995,7 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     for (const line of cart) {
       const item = byId[line.id];
       if (!beverage(item)) continue;
-      const free = member ? Math.floor((progress + line.qty) / D.club.every) : 0;
+      const free = (tg || member) ? Math.floor((progress + line.qty) / D.club.every) : 0;
       progress = (progress + line.qty) % D.club.every;
       gifts += free * unitPrice(item, line.opt);
       paid += line.qty - free;
@@ -954,6 +1045,10 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
         </div>
         <aside class="box sum" aria-labelledby="o4"><h2 id="o4">Итого</h2><div id="sum"></div></aside>
       </form>`;
+    if(tg){
+      $("#o-comment").closest(".field").style.display="none";
+      $("#o-name").closest("section").style.display="none";
+    }
     renderLines(); renderSum();
     $$('input[name="shop"]').forEach(r => r.addEventListener("change", () => { draft.shop = r.value; store.set("draft", draft); renderOrder(); }));
     $("#o-time").addEventListener("change", e => { draft.time = e.target.value; store.set("draft", draft); renderSum(); });
@@ -998,15 +1093,16 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
         ${b.paid ? `<label class="check"><input type="checkbox" id="o-cup" ${draft.cup ? "checked" : ""}>Своя кружка · −20 ₽</label>` : ""}
         ${b.gifts ? `<div class="sum-row"><span>Подарок Бон-клуба</span><span>−${rub(b.gifts)}</span></div>` : ""}
         <div class="sum-row total"><span>К оплате</span><span>${rub(sub - b.spend)}</span></div>
-        ${member ? `<p>После заказа до подарка · ${7-b.progress} нап.</p>` : `<a href="#club">Каждый седьмой напиток в подарок · Вступить</a>`}
+        ${tg || member ? `<p>После заказа до подарка · ${7-b.progress} нап.</p>` : `<a href="#club">Каждый седьмой напиток в подарок · Вступить</a>`}
         <p class="small muted">Заберёте: ${esc(shop.name)}, ${whenText(shop)}. Оплата при получении.</p>
         <button class="btn btn-primary" type="submit" style="width:100%" ${$("#o-time") && !$("#o-time").options.length ? "disabled" : ""}>Оформить предзаказ · ${rub(sub - b.spend)}</button>
-        <p class="small muted" style="text-align:center">Демонстрация: заказ сохранится только в браузере</p>
+        <p class="small muted" style="text-align:center">${tg ? "Демо-заказ сохранится в общем Бон-клубе. История доступна в Telegram через /orders." : "Демонстрация: заказ сохранится только в браузере"}</p>
       </div>`;
     $("#o-cup")?.addEventListener("change", e => { draft.cup = e.target.checked; store.set("draft", draft); renderSum(); });
   }
   function submitOrder(e) {
     e.preventDefault();
+    if (tg) return submitLinked();
     const ok = { name: draft.name.trim().length >= 2, phone: phoneOk(draft.phone) };
     Object.entries(ok).forEach(([k, v]) => $("#of-" + k).classList.toggle("err", !v));
     const bad = Object.keys(ok).find(k => !ok[k]);
@@ -1073,7 +1169,7 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     if (!event.key?.startsWith("kofebon:")) return;
     cart = store.get("cart", []);
     member = store.get("member", null);
-    lastOrder = store.get("lastOrder", null);
+    if (!tg) lastOrder = store.get("lastOrder", null);
     if (event.key === "kofebon:draft" && route !== "order") draft = store.get("draft", draft);
     renderCartCount();
     if (route === "club" && event.key === "kofebon:member") renderClub();
@@ -1231,6 +1327,7 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     const {slots,isOpen} = timeSlots(shop);
     if (!slots.some(x => x.value === draft.time)) draft.time = isOpen ? "asap" : slots[0]?.value;
     if (!draft.time) return reply("Нет времени для самовывоза.",link("К предзаказу","order"));
+    if (tg) return reply(summary + " · Бон-клуб Telegram",link("Уточнить время и подтвердить","order"),choice("Отмена"));
     session.step = "confirm";
     session.snapshot = JSON.stringify([cart,draft,total]);
     return reply(summary + `\n${shop.name} · ${whenText(shop)}\nУчебный заказ на всю корзину, без отправки в кофейню.`,
@@ -1245,6 +1342,7 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     if (/аллерг|непереносим/.test(t)) return reply("В учебном меню нет полных данных об аллергенах. Уточни состав и риск перекрёстного контакта у бариста.");
     if (s.step === "confirm" && /^(подтвердить предзаказ|да|подтверждаю)$/.test(t)) {
       if (!cart.length || s.snapshot !== JSON.stringify([cart,draft,cartTotal()-bonusInfo().spend])) return showCart(true);
+      if(tg) return showCart(true);
       finishOrder(true); session = fresh();
       return reply(`Демо-заказ ${lastOrder.no} сохранён в этом браузере. В кофейню он не отправлен.`,link("Посмотреть заказ","done"),choice("Меню"));
     }
@@ -1256,7 +1354,7 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       return reply(`Бон-Пасс · 20 напитков\n${drink.name}\n` + passText(drink.price),link("Рассчитать свой вариант","club"));
     }
     if (/клуб|бонус|скидк|кружк|балл/.test(t)) return reply("Каждый седьмой напиток в подарок. Со своей кружкой −20 ₽ на один платный напиток. Отметь её в корзине." +
-      (member ? ` До подарка осталось ${7-stamps()}.` : ""),link("Бон-клуб","club"));
+      (tg || member ? ` До подарка осталось ${7-stamps()}.` : ""),link("Бон-клуб","club"));
     const shop = /средн.*(?:пр\.|просп|67)|средний пр/.test(t) || (s.step === "place" && /^средний$/.test(t)) ? D.shops[0] :
       /9[- ]?я|девят|линия/.test(t) ? D.shops[1] : null;
     if (shop) {
@@ -1304,7 +1402,7 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     typing.remove();
     pending?.abort();
     pending = null;
-    statusLine.textContent = cloud.checked ? "Не указывай контакты в сообщениях" : "Учебный чат · Заказы остаются в браузере";
+    statusLine.textContent = cloud.checked ? "Не указывай контакты в сообщениях" : "Учебный чат · Реальной оплаты нет";
   }
   cloud.onchange = cancelCloud;
   if (location.protocol === "file:") {
@@ -1396,6 +1494,10 @@ const IMAGES = {"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
 
   // ---------- init ----------
   renderShops(); renderCartCount(); go();
+  try {
+    const token = sessionStorage.getItem("bon-session");
+    if (!ticket && token) refreshAccount(token);
+  } catch {}
 })();
 </script>
 </body>

@@ -17,9 +17,11 @@ and the same KB_DATA menu, cart and checkout as the rest of the site.
 No inference service or API key is required. A new chat clears preferences
 but preserves the cart. Guest confirmation includes the entire cart.
 
-The browser stores the last order, cart, draft and membership. Telegram
-still uses its own catalog, shops and loyalty rules. Existing website members
-start with zero stamps. Legacy points are not converted.
+Guest orders, draft and membership stay in the browser. The optional
+Telegram /link flow connects one tab to a shared D1 club for up to 24 hours.
+Use a new five-minute link for each login. Linked checkout syncs orders and
+stamps, excluding guest contact fields. Guest stamps are not merged.
+The bot uses a separate Worker and the same catalog and reward rules.
 
 The demo counts drinks in cart line order. Every seventh club drink is free
 including add-ons. One reusable cup saves 20 RUB on one paid drink per order.
